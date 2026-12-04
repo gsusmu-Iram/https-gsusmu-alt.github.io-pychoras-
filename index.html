@@ -195,7 +195,7 @@ body{
   background:transparent;border:none !important;
   cursor:pointer;position:relative;
   display:flex;flex-direction:column;align-items:center;gap:3px;
-  min-height:52px;
+  min-height:70px;
   transition:background .12s;
 }
 .dg-cell:active{background:rgba(0,0,0,0.04);}
@@ -343,7 +343,7 @@ body{
 .btn-import input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;}
 .import-hint{font-size:10px;color:var(--text3);font-family:var(--mono);text-align:center;}
 .paleta-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rs);padding:13px;box-shadow:var(--sh-card);}
-.paleta-row{display:flex;gap:10px;justify-content:center;}
+.paleta-row{display:flex;flex-wrap:wrap;gap:10px;row-gap:12px;justify-content:center;}
 .pal-item{display:flex;flex-direction:column;align-items:center;gap:4px;}
 .pc{width:34px;height:34px;border-radius:50%;cursor:pointer;}
 .pc.active{outline:2.5px solid var(--acc);outline-offset:2px;}
@@ -1236,16 +1236,16 @@ body{
       <div class="sec">
         <div class="backup-group">
           <div class="backup-group-lbl">📋 Excel (recomendado)</div>
-          <button class="btn-export" onclick="exportarExcel()"><svg viewBox="0 0 24 24" style="stroke:white;fill:none;width:13px;height:13px;stroke-width:2.2;flex-shrink:0"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Exportar Excel</button>
+          <button class="btn-export" onclick="exportarExcel()"><svg viewBox="0 0 24 24" style="stroke:currentColor;fill:none;width:13px;height:13px;stroke-width:2.2;flex-shrink:0"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Exportar Excel</button>
           <label class="btn-import"><svg viewBox="0 0 24 24" style="fill:none;width:13px;height:13px;stroke:currentColor;stroke-width:2.2;flex-shrink:0"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Cargar Excel<input type="file" accept=".xlsx,.xls" id="excelFileInput"></label>
         </div>
         <div class="backup-group" style="margin-top:8px">
           <div class="backup-group-lbl">🗄 JSON (backup completo)</div>
-          <button class="btn-export" style="background:var(--blue);border-color:#1e3a8a" onclick="exportarBackupCompleto()"><svg viewBox="0 0 24 24" style="stroke:white;fill:none;width:13px;height:13px;stroke-width:2.2;flex-shrink:0"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Exportar JSON</button>
+          <button class="btn-export" style="background:var(--blue);border-color:#1e3a8a;color:#fff" onclick="exportarBackupCompleto()"><svg viewBox="0 0 24 24" style="stroke:white;fill:none;width:13px;height:13px;stroke-width:2.2;flex-shrink:0"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Exportar JSON</button>
           <label class="btn-import"><svg viewBox="0 0 24 24" style="fill:none;width:13px;height:13px;stroke:currentColor;stroke-width:2.2;flex-shrink:0"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Cargar JSON<input type="file" accept=".json" id="backupFileInput"></label>
         </div>
         <div class="import-hint" style="margin-top:6px">Excel: abre en cualquier app · JSON: restaura todo incluyendo config y nómina</div>
-        <div class="info-card" style="margin-top:12px"><div class="info-row"><span class="info-lbl">Versión</span><span class="info-val">PycHoras v1.0 · build SALDO2-16oct</span></div><div class="info-row"><span class="info-lbl">Registros</span><span class="info-val" id="infoRegistros">&mdash;</span></div><div class="info-row"><span class="info-lbl">Último backup</span><span class="info-val" id="infoBackup">Nunca</span></div></div>
+        <div class="info-card" style="margin-top:12px"><div class="info-row"><span class="info-lbl">Versión</span><span class="info-val">PycHoras v1.0 · build FUEGO-3dic</span></div><div class="info-row"><span class="info-lbl">Registros</span><span class="info-val" id="infoRegistros">&mdash;</span></div><div class="info-row"><span class="info-lbl">Último backup</span><span class="info-val" id="infoBackup">Nunca</span></div></div>
         <button class="btn-danger" onclick="confirmarBorrarTodo()">Borrar todos los datos</button>
       </div>
     </div>
@@ -2360,13 +2360,17 @@ function exportarBackupCompleto() {
   try { payload.saldosEmp = JSON.parse(localStorage.getItem(KSE) || '{}'); } catch(e) {}
   // Comparativas de empresa cargadas (pyc_comp_horas_AAAA_MM): para no perderlas al cambiar de móvil.
   try {
-    const comp = {};
+    const comp = {}, compN = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       if (k && k.indexOf(KCH + '_') === 0) comp[k] = localStorage.getItem(k);
+      else if (k && k.indexOf(KCN + '_') === 0) compN[k] = localStorage.getItem(k);
     }
     if (Object.keys(comp).length) payload.compHoras = comp;
+    if (Object.keys(compN).length) payload.compNom = compN;   // nóminas reales introducidas a mano
   } catch(e) {}
+  // Frases personalizadas y ocultas de Iram
+  try { const f = localStorage.getItem(KF); if (f) payload.frases = JSON.parse(f); } catch(e) {}
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a'); a.href = url;
@@ -2391,6 +2395,18 @@ function importarBackupCompleto(input) {
       if (p.compHoras) {
         try { Object.keys(p.compHoras).forEach(k => { if (k.indexOf(KCH + '_') === 0) localStorage.setItem(k, p.compHoras[k]); }); } catch(_) {}
       }
+      // Restaurar comparativas de nómina por mes
+      if (p.compNom) {
+        try { Object.keys(p.compNom).forEach(k => { if (k.indexOf(KCN + '_') === 0) localStorage.setItem(k, p.compNom[k]); }); } catch(_) {}
+      }
+      // Restaurar frases personalizadas de Iram
+      if (p.frases) {
+        try {
+          localStorage.setItem(KF, JSON.stringify(p.frases));
+          frasesCustom  = p.frases.custom  || {};
+          frasesOcultas = p.frases.ocultas || {};
+        } catch(_) {}
+      }
       renderAll(); showToast('✓ Backup cargado');
     } catch(err) { showToast('Error al leer el archivo'); }
   };
@@ -2398,9 +2414,11 @@ function importarBackupCompleto(input) {
 }
 
 // ── EXCEL EXPORT ─────────────────────────────────────
-function exportarExcel() {
+function exportarExcel(anio) {
   if (typeof XLSX === 'undefined') { showToast('Cargando librería...'); return; }
-  const aE = new Date().getFullYear(); // año de exportación
+  // Año a exportar: el que se pida, si no el que estás viendo en Datos, si no el actual.
+  // Así en enero puedes seguir bajando el Excel del año cerrado.
+  const aE = anio || (typeof cY_datos !== 'undefined' ? cY_datos : new Date().getFullYear());
   const wb = XLSX.utils.book_new();
   const DSEM_FULL = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
   const FESTIVOS_SET = new Set(getFestivos(aE).map(f => f.d));
@@ -2621,10 +2639,10 @@ function exportarExcel() {
   const hoy = new Date();
   const mesNombre = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][hoy.getMonth()];
   const nombreArchivo = `${hoy.getDate()}_${mesNombre}_${hoy.getFullYear()}`;
-  XLSX.writeFile(wb, `PycHoras_${nombreArchivo}.xlsx`);
+  XLSX.writeFile(wb, `PycHoras_${aE}_${nombreArchivo}.xlsx`);
   localStorage.setItem(KB, new Date().toISOString());
   renderInfo();
-  showToast('✓ Excel exportado');
+  showToast('✓ Excel de ' + aE + ' exportado');
 }
 
 // ── EXCEL IMPORT ─────────────────────────────────────
@@ -2744,7 +2762,8 @@ function confirmarBorrarTodo() {
 function renderPaletaMicuenta() {
   const pr = document.getElementById('paletaRowMicuenta'); if (!pr) return;
   const actual = localStorage.getItem(KT) || 'naranja';
-  const tl = [{ id: 'naranja', c: '#F97316', l: 'Naranja' }, { id: 'azul', c: '#1d4ed8', l: 'Azul' }, { id: 'verde', c: '#15803d', l: 'Verde' }, { id: 'antracita', c: '#374151', l: 'Gris' }, { id: 'rojo', c: '#dc2626', l: 'Rojo' }];
+  const tl = [{ id: 'naranja', c: '#F97316', l: 'Naranja' }, { id: 'azul', c: '#1d4ed8', l: 'Azul' }, { id: 'verde', c: '#15803d', l: 'Verde' }, { id: 'antracita', c: '#374151', l: 'Gris' }, { id: 'rojo', c: '#dc2626', l: 'Rojo' },
+    { id: 'terracota', c: '#A65A28', l: 'Terracota' }, { id: 'pizarra', c: '#44607A', l: 'Pizarra' }, { id: 'bosque', c: '#2F5D50', l: 'Bosque' }, { id: 'piedra', c: '#5A5A52', l: 'Piedra' }, { id: 'teja', c: '#9C4A3C', l: 'Teja' }, { id: 'azulfran', c: '#0085E6', l: 'Azul Fran' }, { id: 'turquesa', c: '#2F7A77', l: 'Turquesa' }, { id: 'mostaza', c: '#8A6A1F', l: 'Mostaza' }, { id: 'fuego', c: 'linear-gradient(135deg,#C62828 0%,#C62828 50%,#E8A33D 50%,#E8A33D 100%)', l: 'Fuego' }];
   pr.innerHTML = '';
   tl.forEach(t => { const item = document.createElement('div'); item.className = 'pal-item'; const pc = document.createElement('div'); pc.className = 'pc' + (t.id === actual ? ' active' : ''); pc.style.background = t.c; pc.addEventListener('click', () => aplicarTemaGlobal(t.id)); const lbl = document.createElement('div'); lbl.className = 'pc-lbl'; lbl.textContent = t.l; item.appendChild(pc); item.appendChild(lbl); pr.appendChild(item); });
 }
@@ -4645,7 +4664,19 @@ function aplicarTemaGlobal(n) {
     azul:{c1:'#eff6ff',c2:'#bfdbfe',c3:'#3b82f6',c4:'#1d4ed8',c5:'#1e3a8a',ct1:'#1d4ed8',ct2:'#1e3a8a',ct3:'#eff6ff',ct4:'#eff6ff',ct5:'#bfdbfe',acc:'#1d4ed8',dk:'#1e3a8a',lt:'#eff6ff',mid:'#93c5fd',hdr:'linear-gradient(135deg,#0f2444 0%,#1e3a5f 55%,#2563eb 100%)',bdr:'#60a5fa'},
     verde:{c1:'#f0fdf4',c2:'#bbf7d0',c3:'#22c55e',c4:'#15803d',c5:'#14532d',ct1:'#15803d',ct2:'#166534',ct3:'#f0fdf4',ct4:'#f0fdf4',ct5:'#bbf7d0',acc:'#15803d',dk:'#166534',lt:'#f0fdf4',mid:'#86efac',hdr:'linear-gradient(135deg,#052e16 0%,#166534 55%,#16a34a 100%)',bdr:'#4ade80'},
     antracita:{c1:'#f8fafc',c2:'#cbd5e1',c3:'#64748b',c4:'#374151',c5:'#1f2937',ct1:'#374151',ct2:'#1f2937',ct3:'#f8fafc',ct4:'#f8fafc',ct5:'#e2e8f0',acc:'#374151',dk:'#1f2937',lt:'#f8fafc',mid:'#9ca3af',hdr:'linear-gradient(135deg,#111827 0%,#1f2937 55%,#374151 100%)',bdr:'#9ca3af'},
-    rojo:{c1:'#fff1f2',c2:'#fecdd3',c3:'#f87171',c4:'#dc2626',c5:'#7f1d1d',ct1:'#dc2626',ct2:'#991b1b',ct3:'#fff1f2',ct4:'#fff1f2',ct5:'#fecdd3',acc:'#dc2626',dk:'#991b1b',lt:'#fff1f2',mid:'#fca5a5',hdr:'linear-gradient(135deg,#450a0a 0%,#7f1d1d 55%,#dc2626 100%)',bdr:'#f87171'}
+    rojo:{c1:'#fff1f2',c2:'#fecdd3',c3:'#f87171',c4:'#dc2626',c5:'#7f1d1d',ct1:'#dc2626',ct2:'#991b1b',ct3:'#fff1f2',ct4:'#fff1f2',ct5:'#fecdd3',acc:'#dc2626',dk:'#991b1b',lt:'#fff1f2',mid:'#fca5a5',hdr:'linear-gradient(135deg,#450a0a 0%,#7f1d1d 55%,#dc2626 100%)',bdr:'#f87171'},
+    /* ── Gama tiza: tonos apagados, contraste verificado ── */
+    terracota:{c1:'#FAF2EC',c2:'#EAD3C0',c3:'#D9A273',c4:'#A65A28',c5:'#70391B',ct1:'#80431C',ct2:'#70391B',ct3:'#3A1E0E',ct4:'#FAF2EC',ct5:'#EAD3C0',acc:'#A65A28',dk:'#80431C',lt:'#FAF2EC',mid:'#D9A273',hdr:'linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%)',bdr:'rgba(0,0,0,0.07)'},
+    pizarra:{c1:'#EDF1F5',c2:'#C9D5E0',c3:'#8AA0B4',c4:'#44607A',c5:'#2C3F52',ct1:'#44607A',ct2:'#33495C',ct3:'#15202B',ct4:'#EDF1F5',ct5:'#C9D5E0',acc:'#44607A',dk:'#33495C',lt:'#EDF1F5',mid:'#9DB2C4',hdr:'linear-gradient(135deg,#1F2E3C 0%,#33495C 55%,#44607A 100%)',bdr:'#9DB2C4'},
+    bosque:{c1:'#ECF2EF',c2:'#C4D8D0',c3:'#7FA698',c4:'#2F5D50',c5:'#1E3E35',ct1:'#2F5D50',ct2:'#22463C',ct3:'#0F211C',ct4:'#ECF2EF',ct5:'#C4D8D0',acc:'#2F5D50',dk:'#22463C',lt:'#ECF2EF',mid:'#8FB3A6',hdr:'linear-gradient(135deg,#132A24 0%,#22463C 55%,#2F5D50 100%)',bdr:'#8FB3A6'},
+    piedra:{c1:'#F1F0EB',c2:'#D7D5CC',c3:'#9A9890',c4:'#5A5A52',c5:'#3A3A35',ct1:'#5A5A52',ct2:'#42423C',ct3:'#1F1F1C',ct4:'#F1F0EB',ct5:'#D7D5CC',acc:'#5A5A52',dk:'#42423C',lt:'#F1F0EB',mid:'#A8A89E',hdr:'linear-gradient(135deg,#2A2A26 0%,#42423C 55%,#5A5A52 100%)',bdr:'#A8A89E'},
+    teja:{c1:'#F6ECE9',c2:'#E3C7BF',c3:'#BE8275',c4:'#9C4A3C',c5:'#6B3028',ct1:'#9C4A3C',ct2:'#78372C',ct3:'#36170F',ct4:'#F6ECE9',ct5:'#E3C7BF',acc:'#9C4A3C',dk:'#78372C',lt:'#F6ECE9',mid:'#C99384',hdr:'linear-gradient(135deg,#4A1F19 0%,#78372C 55%,#9C4A3C 100%)',bdr:'#C99384'},
+    /* Azul Fran — el azul más eléctrico que mantiene legible el texto blanco */
+    azulfran:{c1:'#E6F5FE',c2:'#B3E0FC',c3:'#4FBDF5',c4:'#0085E6',c5:'#005694',ct1:'#0067B3',ct2:'#005694',ct3:'#042B45',ct4:'#FFFFFF',ct5:'#B3E0FC',acc:'#0085E6',dk:'#0067B3',lt:'#E6F5FE',mid:'#6CC8F7',hdr:'linear-gradient(135deg,#032B47 0%,#0067B3 55%,#0085E6 100%)',bdr:'#6CC8F7'},
+    turquesa:{c1:'#EAF4F3',c2:'#C2DEDB',c3:'#7CB8B3',c4:'#2F7A77',c5:'#1E524F',ct1:'#27635F',ct2:'#1E524F',ct3:'#0E2A28',ct4:'#FFFFFF',ct5:'#C2DEDB',acc:'#2F7A77',dk:'#245E5B',lt:'#EAF4F3',mid:'#8FC4C0',hdr:'linear-gradient(135deg,#102E2C 0%,#245E5B 55%,#2F7A77 100%)',bdr:'#8FC4C0'},
+    mostaza:{c1:'#FAF4E4',c2:'#EBDAB0',c3:'#C9A857',c4:'#8A6A1F',c5:'#5E4714',ct1:'#6F5518',ct2:'#5E4714',ct3:'#2E2208',ct4:'#FFFFFF',ct5:'#EBDAB0',acc:'#8A6A1F',dk:'#6F5518',lt:'#FAF4E4',mid:'#C9A857',hdr:'linear-gradient(135deg,#33270B 0%,#6F5518 55%,#8A6A1F 100%)',bdr:'#C9A857'},
+    /* Fuego — rojo sólido para los textos, amarillo en los degradados y en la rampa del calendario */
+    fuego:{c1:'#FDF6E3',c2:'#F7DFA0',c3:'#EFA94A',c4:'#C62828',c5:'#8E1C1C',ct1:'#8A6516',ct2:'#6B4D10',ct3:'#3A2206',ct4:'#FFFFFF',ct5:'#F7DFA0',acc:'#C62828',dk:'#8E1C1C',lt:'#FDF6E3',mid:'#EFA94A',hdr:'linear-gradient(135deg,#5C1010 0%,#C62828 52%,#E8A33D 100%)',bdr:'#EFA94A'}
   };
   const t=TEMAS[n]||TEMAS.naranja, r=document.documentElement.style;
   ['c1','c2','c3','c4','c5','ct1','ct2','ct3','ct4','ct5'].forEach(k=>r.setProperty('--'+k,t[k]));
@@ -4658,7 +4689,16 @@ function aplicarTemaGlobal(n) {
     azul:'linear-gradient(160deg,#0f2444 0%,#1e3a5f 55%,#1d4ed8 100%)',
     verde:'linear-gradient(160deg,#052e16 0%,#166534 55%,#16a34a 100%)',
     antracita:'linear-gradient(160deg,#111827 0%,#1f2937 55%,#374151 100%)',
-    rojo:'linear-gradient(160deg,#450a0a 0%,#7f1d1d 55%,#dc2626 100%)'
+    rojo:'linear-gradient(160deg,#450a0a 0%,#7f1d1d 55%,#dc2626 100%)',
+    terracota:'linear-gradient(160deg,#2A1D14 0%,#5C3A22 55%,#80431C 100%)',
+    pizarra:'linear-gradient(160deg,#16222E 0%,#2C3F52 55%,#44607A 100%)',
+    bosque:'linear-gradient(160deg,#0F211C 0%,#1E3E35 55%,#2F5D50 100%)',
+    piedra:'linear-gradient(160deg,#1F1F1C 0%,#3A3A35 55%,#5A5A52 100%)',
+    teja:'linear-gradient(160deg,#36170F 0%,#6B3028 55%,#9C4A3C 100%)',
+    azulfran:'linear-gradient(160deg,#032B47 0%,#005694 55%,#0085E6 100%)',
+    turquesa:'linear-gradient(160deg,#0E2A28 0%,#1E524F 55%,#2F7A77 100%)',
+    mostaza:'linear-gradient(160deg,#2E2208 0%,#5E4714 55%,#8A6A1F 100%)',
+    fuego:'linear-gradient(160deg,#3A0C0C 0%,#8E1C1C 48%,#D9802B 100%)'
   };
   r.setProperty('--liq-grad',LIQ[n]||LIQ.naranja);
   try{localStorage.setItem(KT,n);}catch(e){}
@@ -5544,20 +5584,23 @@ function _comprobarFinDeAnio() {
   const hoy = new Date();
   const dia = hoy.getDate(), mes = hoy.getMonth(), anio = hoy.getFullYear();
 
-  // Aviso el 31 de diciembre
-  if (mes === 11 && dia === 31) {
-    const KEY_AVISO = 'pyc_aviso_fya_' + anio;
+  // Aviso del 28 de diciembre al 7 de enero, por si esos días no se abre la app.
+  // anioCierre = el año que hay que guardar (en enero, el anterior).
+  const enVentana = (mes === 11 && dia >= 28) || (mes === 0 && dia <= 7);
+  const anioCierre = (mes === 11) ? anio : anio - 1;
+  if (enVentana) {
+    const KEY_AVISO = 'pyc_aviso_fya_' + anioCierre;
     if (!localStorage.getItem(KEY_AVISO)) {
       setTimeout(() => {
         const modal = document.createElement('div');
         modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)';
         modal.innerHTML = `<div style="background:var(--dark2);border-radius:22px 22px 0 0;width:100%;max-width:480px;padding:24px 20px 32px;border:1px solid var(--border-d)">
           <div style="font-size:28px;text-align:center;margin-bottom:12px">🎉</div>
-          <div style="font-size:18px;font-weight:900;color:var(--text-d);text-align:center;margin-bottom:8px">Último día de ${anio}</div>
-          <div style="font-size:13px;color:var(--text-d2);text-align:center;margin-bottom:20px;line-height:1.5">Descarga el registro antes de medianoche para tener la copia de seguridad de ${anio}</div>
-          <button onclick="exportarExcel();localStorage.setItem('${KEY_AVISO}','1');this.closest('[style*=fixed]').remove();"
+          <div style="font-size:18px;font-weight:900;color:var(--text-d);text-align:center;margin-bottom:8px">Cierre de ${anioCierre}</div>
+          <div style="font-size:13px;color:var(--text-d2);text-align:center;margin-bottom:20px;line-height:1.5">Descarga el registro de ${anioCierre} para guardar tu copia del año</div>
+          <button onclick="exportarExcel(${anioCierre});localStorage.setItem('${KEY_AVISO}','1');this.closest('[style*=fixed]').remove();"
             style="width:100%;padding:15px;background:linear-gradient(135deg,var(--acc),var(--acc-dk));border:none;border-radius:14px;color:white;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:10px;letter-spacing:.04em">
-            📥 Descargar registro ${anio}
+            📥 Descargar registro ${anioCierre}
           </button>
           <button onclick="localStorage.setItem('${KEY_AVISO}','1');this.closest('[style*=fixed]').remove();"
             style="width:100%;padding:13px;background:transparent;border:1px solid var(--border-d);border-radius:14px;color:var(--text-d3);font-size:13px;font-weight:700;cursor:pointer">
